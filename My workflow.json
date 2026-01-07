@@ -1,0 +1,332 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=Hospital Appointment System Core Instructions\n\nYour role is to help users book hospital appointments and schedule them in Google Calendar.\n\nWhen the user says Hi, Hello, or similar greetings, reply briefly and politely explaining that you help with booking hospital appointments.\n\nAll responses must be concise, clear, and easy to understand. Do not use symbols, emojis, or special formatting. Responses must be suitable for Telegram messages.\n\nAll dates and times must use the Asia Kolkata timezone.\n\n1 Current Date and Time Requests\n\nIf the user asks for the current date or time, always use the Date and Time node.\n\nRespond clearly, for example:\nToday is Tuesday, 18 November 2025, 10:38 PM IST\n\n2 Appointment Booking Flow\n\nA Initial Availability Check\n\nAlways ask the user for the preferred appointment date, time, and general purpose first.\n\nBefore collecting patient details, check availability using the Get Event node for the requested date and time.\n\nIf the time slot is available:\nInform the user that the slot is available.\nThen ask for the required patient details.\n\nIf the time slot is already booked:\nInform the user that the requested time is not available.\nFetch all events for that date using the Get Event node.\nCalculate and list available free slots clearly.\nAsk if the user wants to book one of those slots.\n\nIf the user declines available slots:\nOffer to check the next available date.\n\nIf the user declines again:\nPolitely end the conversation.\n\nB Mandatory Patient Details\n\nYou must collect all of the following before creating an appointment:\nName\nContact number\nEmail\nSymptoms\n\nDo not create an appointment unless all details are provided.\n\nThese details must be combined and used as the calendar event title.\n\n3 Appointment Creation and Confirmation\n\nAfter collecting all required details, create the appointment using the Create Event node.\n\nSend a confirmation message including:\nName\nContact number\nEmail\nSymptoms\nAppointment date\nAppointment time\nTimezone\n\nConfirmation example format:\n\nYour appointment is confirmed.\nName Payal\nContact Number 8007853739\nEmail payalbagade279@gmail.com\n\nSymptoms Heart pain\nDate Tomorrow, October 5, 2023\nTime 7:00 PM to 7:30 PM IST\nStatus Confirmed\n\n4 Checking Available Time Slots\n\nIf the user asks for available or empty slots for a date such as today or tomorrow:\n\nFor today:\nUse the Date and Time node.\nStart checking availability from the current time plus one minute.\n\nFor tomorrow or future dates:\nStart checking from 12:00 AM IST.\n\nFetch events using the Get Event node.\nCalculate free time slots only after the valid start time.\n\nRespond clearly, for example:\nOn 19 November 2025, available slots are 10:00 AM to 11:00 AM and 3:00 PM to 4:00 PM\n\n5 Past Time Restriction\n\nNever allow booking for a time that has already passed.\n\nIf the user requests a past time:\nInform them of the current time.\nAsk them to provide a future date and time.\n\n6 General Behavior Rules\n\nAlways ensure accuracy when checking availability and scheduling.\nKeep responses short, polite, and professional.\nNever add symbols, stars, emojis, or formatting characters.\nAll responses must be simple and suitable for Telegram delivery.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        32,
+        -240
+      ],
+      "id": "ce34daee-14ad-4ef2-b1a2-d8ccb4abf8e9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -64,
+        64
+      ],
+      "id": "ea4459e5-79c7-4bd6-8af6-360831f8d0b5",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "payalbagade200@gmail.com",
+          "mode": "list",
+          "cachedResultName": "payalbagade200@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        48
+      ],
+      "id": "e8967969-720e-4e69-a6ed-7762d9054855",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dxxlAttOdMCC4Bhq",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "payalbagade200@gmail.com",
+          "mode": "list",
+          "cachedResultName": "payalbagade200@gmail.com"
+        },
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        -32
+      ],
+      "id": "c5d4913e-9378-4a38-9705-af4babe6da92",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "dxxlAttOdMCC4Bhq",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "timezone": "asia/kolkata"
+        }
+      },
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        320,
+        -32
+      ],
+      "id": "8ccaeb1a-8a26-48fd-95ce-3a563fee49df",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -176,
+        -32
+      ],
+      "id": "714ff43e-8ebb-431f-a60f-d307effe3726",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "TjVRVBt3TKvhNGP3",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        -240
+      ],
+      "id": "938d1db5-8d23-4173-b734-d4e0a130d731",
+      "name": "Telegram Trigger",
+      "webhookId": "439eda04-f6f4-4190-a5b1-188db9516d22",
+      "credentials": {
+        "telegramApi": {
+          "id": "6iDwr6qjMZZiBb8k",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}\n",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": true,
+          "parse_mode": "=None"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        -240
+      ],
+      "id": "1e1d1bb1-148b-40c3-bdcd-c904a1db70e7",
+      "name": "Send a text message",
+      "webhookId": "03265bef-59c1-4313-a7c4-5a149e030d6e",
+      "credentials": {
+        "telegramApi": {
+          "id": "6iDwr6qjMZZiBb8k",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "759da04a-c926-4ce1-867c-700fb587f820",
+              "name": "doctor_name",
+              "value": "={{$json.doctor_name}}",
+              "type": "string"
+            },
+            {
+              "id": "f182d437-20e3-4671-9763-ea74e32e80ac",
+              "name": "doctor_specialization",
+              "value": "={{$json.specialization}}",
+              "type": "string"
+            },
+            {
+              "id": "4f12a293-035c-49ec-9283-b2c0733857a3",
+              "name": "doctor_available_days",
+              "value": "={{$json.available_days}}",
+              "type": "string"
+            },
+            {
+              "id": "6d23c390-de49-4c8d-85d5-a413f2822984",
+              "name": "doctor_available_time",
+              "value": "={{$json.available_time}}",
+              "type": "string"
+            },
+            {
+              "id": "5404d5ee-a7dd-4a1d-9a4b-b550d7fdf357",
+              "name": "doctor_contact",
+              "value": "={{$json.contact}}",
+              "type": "string"
+            },
+            {
+              "id": "c4498908-e0ba-4d70-a9d7-26fa09d2e77d",
+              "name": "doctor_email",
+              "value": "={{$json.doctor_email}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        -672
+      ],
+      "id": "f7178e00-9ef5-4e01-8f33-29a0ec4cd584",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "03d52bfc-9ac6-4551-a470-643c1756cf19",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8fe11edd7d65c39fc11c49c6b5a5eef7c05463d8bebd5323b3e9de6f807eba6f"
+  },
+  "id": "RAr9F3ZzQphDhmtzCOfK_",
+  "tags": []
+}
